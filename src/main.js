@@ -153,8 +153,6 @@ const view = new EditorView({
   parent: $('editor'),
 });
 
-const DEFAULT_CPP_TEMPLATE = `#include <simplecpp>\n\nint main() {\n    \n    return 0;\n}\n`;
-
 function syncActiveBuffer() {
   if (files[active]) files[active].content = view.state.doc.toString();
 }
@@ -730,8 +728,7 @@ async function promptNewFile(parentId = selectedFolderId) {
     onSubmit({ input, folderSel }) {
       const targetFolder = folderSel.value || null;
       const rawName = input.value.trim();
-      const initialContent = isHeaderFile(rawName) ? '' : DEFAULT_CPP_TEMPLATE;
-      const node = createFile(workspace, targetFolder, rawName, initialContent);
+      const node = createFile(workspace, targetFolder, rawName, '');
       openWorkspaceFile(node.id, { append: false, skipConfirm: true });
       setStatus(`Created ${getNodePath(workspace, node.id)}.`);
     },
