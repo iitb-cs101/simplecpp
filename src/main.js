@@ -2761,8 +2761,8 @@ function run(mode = 'current') {
 $('run').onclick = () => run('current');
 $('run-all').onclick = () => run('all');
 
-const ICON_SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
-const ICON_MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 9.8A5.2 5.2 0 1 1 6.2 3.2a4.2 4.2 0 0 0 6.6 6.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const ICON_SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="#fbbf24" stroke="#f59e0b" stroke-width="1"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M12.6 3.4l-1.2 1.2M4.6 11.4l-1.2 1.2" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 9.9A5.2 5.2 0 1 1 6.1 3.2a4.1 4.1 0 0 0 6.7 6.7z" fill="#6366f1" stroke="#4f46e5" stroke-width="1" stroke-linejoin="round"/><circle cx="11.8" cy="3.6" r="1" fill="#f59e0b"/><circle cx="13.6" cy="5.8" r="0.7" fill="#f59e0b"/></svg>';
 
 function syncThemeButton() {
   const btn = $('toggle-theme');

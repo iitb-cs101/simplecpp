@@ -142,11 +142,9 @@ button.icon.sm:hover:not(:disabled) { color: var(--fg); background: var(--bg3); 
 button.icon.sm.active { color: var(--accent); background: var(--bg3); border-color: var(--border); }
 button.icon.sm:disabled { opacity: 0.35; cursor: default; }
 button.font-btn { font-size: 11px; font-weight: 700; padding: 3px 5px; letter-spacing: -0.3px; }
-button.icon.sm.help-btn {
-  width: 24px; height: 24px; padding: 0; border-radius: 50%;
-  font-size: 13px; font-weight: 700; border: 1px solid var(--border);
-  display: inline-flex; align-items: center; justify-content: center;
-}
+button.icon.sm.help-btn { display: inline-flex; align-items: center; justify-content: center; }
+button.icon.sm.help-btn svg { width: 16px; height: 16px; }
+#toggle-theme svg { width: 16px; height: 16px; }
 .tool-sep { width: 1px; height: 18px; background: var(--border); flex: 0 0 1px; margin: 0 1px; }
 
 .first-visit-banner {
