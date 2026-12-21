@@ -617,8 +617,15 @@ select.onchange = async () => {
 };
 
 /* ---------------- saved files sidebar ---------------- */
-const ICON_FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h4.5l1.5 1.8h7v7.7h-13z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
-const ICON_FILE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h6.5L13 5v9.5H3zM9.5 1.5V5H13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+const ICON_FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.4c.4 0 .75.18.98.5l.72 1h5.5a1.2 1.2 0 0 1 1.2 1.2v1H1.5z" fill="currentColor" fill-opacity="0.72"/><rect x="1.5" y="5.5" width="13" height="7.7" rx="1.3" fill="currentColor"/></svg>';
+const ICON_FOLDER_OPEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.3c.4 0 .76.19.98.52l.67.98h5.15a1.2 1.2 0 0 1 1.2 1.2V7H1.5z" fill="currentColor" fill-opacity="0.62"/><path d="M1.2 7.3a1 1 0 0 1 1-.8h11.6a1 1 0 0 1 .98 1.2l-1.1 4.6a1.2 1.2 0 0 1-1.17.92H3.05a1.2 1.2 0 0 1-1.17-.95z" fill="currentColor"/></svg>';
+const ICON_FILE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.2A1.2 1.2 0 0 1 4.2 1h5.1L13 4.7v9.1A1.2 1.2 0 0 1 11.8 15H4.2A1.2 1.2 0 0 1 3 13.8z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.2 1v3.8H13z" fill="currentColor" fill-opacity="0.7"/><path d="M5.4 8.2h5.2M5.4 10.9h3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+function getFileIconClass(name) {
+  if (isHeaderFile(name)) return 'header';
+  if (isSourceFile(name)) return 'cpp';
+  return 'text';
+}
 const ICON_NEW_FILE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h6.5L13 5v9.5H3zM9.5 1.5V5H13M8 7.5v4M6 9.5h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_NEW_FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h4.5l1.5 1.8h7v7.7h-13zM8 7.3v3.8M6.1 9.2h3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_MORE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12.5" cy="8" r="1.2" fill="currentColor"/></svg>';
@@ -981,8 +988,8 @@ function renderFileTree() {
         row.appendChild(chev);
 
         const icon = document.createElement('span');
-        icon.className = 'tree-icon folder';
-        icon.innerHTML = ICON_FOLDER;
+        icon.className = 'tree-icon folder' + (isExpanded ? ' open' : '');
+        icon.innerHTML = isExpanded ? ICON_FOLDER_OPEN : ICON_FOLDER;
         row.appendChild(icon);
 
         const label = document.createElement('span');
@@ -1079,7 +1086,7 @@ function renderFileTree() {
         row.appendChild(spacer);
 
         const icon = document.createElement('span');
-        icon.className = 'tree-icon ' + (isHeaderFile(node.name) ? 'header' : 'cpp');
+        icon.className = 'tree-icon ' + getFileIconClass(node.name);
         icon.innerHTML = ICON_FILE;
         row.appendChild(icon);
 
@@ -1414,7 +1421,7 @@ function promptExportSelected() {
           checkboxes.set(node.id, cb);
 
           const icon = document.createElement('span');
-          icon.className = 'tree-icon ' + (node.type === 'folder' ? 'folder' : (isHeaderFile(node.name) ? 'header' : 'cpp'));
+          icon.className = 'tree-icon ' + (node.type === 'folder' ? 'folder' : getFileIconClass(node.name));
           icon.innerHTML = node.type === 'folder' ? ICON_FOLDER : ICON_FILE;
 
           const text = document.createElement('span');
