@@ -51,6 +51,7 @@ self.onmessage = async (e) => {
       onDraw: (cmd) => send({ type: 'draw', cmd }),
       onStdout: (text) => { if (text) send({ type: 'stdout', text }); },
       onStderr: (text) => { if (text) send({ type: 'stderr', text }); },
+      onWaitingInput: (waiting) => send({ type: 'waitingInput', waiting }),
     });
     send({ type: 'done', ms: Math.round(performance.now() - t0), result });
   } catch (err) {

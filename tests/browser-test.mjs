@@ -83,6 +83,16 @@ check('no compiler errors', !welcomeErr.trim(), welcomeErr.slice(0, 160));
 check('stdin reaches cin', /Hello, Alice!/.test(welcomeOut), JSON.stringify(welcomeOut));
 check('graphics rendered', welcomeInk > 2000, welcomeInk + ' non-white pixels');
 
+const [pngDownload] = await Promise.all([
+  page.waitForEvent('download'),
+  page.click('#save-canvas'),
+]);
+check('save canvas downloads a PNG image', /\.png$/i.test(pngDownload.suggestedFilename()),
+  pngDownload.suggestedFilename());
+await page.click('#copy-console');
+check('copy terminal output reports copied status', /Copied terminal output/.test(await status()),
+  await status());
+
 /* 2. Multi-file project with a user header. */
 console.log('\nMultiple files');
 await page.selectOption('#example-select', 'Multiple files');
@@ -110,6 +120,10 @@ check('fractal source files are loaded',
 await page.click('#run-all');
 await page.waitForFunction(() => /Choose the fractal/.test(document.getElementById('term-log').textContent),
   null, { timeout: 90000 });
+await page.waitForFunction(() => document.getElementById('terminal').classList.contains('waiting-input'),
+  null, { timeout: 10000 });
+check('terminal highlights input row while waiting for cin',
+  await page.locator('#terminal.waiting-input').count() === 1);
 check('fractal menu is shown', /Fractals available/.test(await stdout()) && /Hilbert Curve/.test(await stdout()));
 check('fractal files compile', !(await errors()).trim(), (await errors()).slice(0, 160));
 await page.fill('#term-input', '6');

@@ -42,8 +42,9 @@ function sleepSignal(sab, ms) {
 }
 
 class SharedStdin {
-  constructor(sab) {
+  constructor(sab, onWaiting = null) {
     this.sab = sab;
+    this.onWaiting = onWaiting;
     this.file = new File(new Uint8Array(0));
     this.fd = new OpenFile(this.file);
     // `cin` is buffered by libc++ and reads through fd_read; supply bytes from
@@ -51,9 +52,15 @@ class SharedStdin {
     this.fd.fd_read = (size) => {
       if (!sab) return { ret: 0, data: new Uint8Array(0) };
       const i32 = new Int32Array(sab);
+      let notified = false;
       while (Atomics.load(i32, 0) === Atomics.load(i32, 1) && Atomics.load(i32, 3) === 0) {
+        if (!notified && this.onWaiting) {
+          notified = true;
+          this.onWaiting(true);
+        }
         sleepSignal(sab, 20);
       }
+      if (notified && this.onWaiting) this.onWaiting(false);
       const w = Atomics.load(i32, 0);
       const r = Atomics.load(i32, 1);
       const n = Math.min(size, w - r);
@@ -67,7 +74,7 @@ class SharedStdin {
 }
 
 export async function runModule(module, opts) {
-  const { eventSab, stdinSab, onDraw, onStdout, onStderr } = opts;
+  const { eventSab, stdinSab, onDraw, onStdout, onStderr, onWaitingInput } = opts;
   const start = performance.now();
   let memory = null;
 
@@ -192,7 +199,7 @@ export async function runModule(module, opts) {
     return origInit(titlePtr, w, h);
   };
 
-  const stdin = new SharedStdin(stdinSab);
+  const stdin = new SharedStdin(stdinSab, onWaitingInput);
   const dec = (push) => {
     const td = new TextDecoder();
     return (bytes) => push(td.decode(bytes, { stream: true }));

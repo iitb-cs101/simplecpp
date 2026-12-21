@@ -2255,6 +2255,78 @@ function clearAll() {
   clearConsole();
   resetCanvas();
 }
+const ICON_COPY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M11 5V3.2A1.2 1.2 0 0 0 9.8 2H3.7A1.2 1.2 0 0 0 2.5 3.2v7.6A1.2 1.2 0 0 0 3.7 12H5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+let copyFeedbackTimer = null;
+async function copyConsoleOutput() {
+  const isErrors = panels.errors.classList.contains('active');
+  const text = isErrors ? panels.errors.textContent : termLog.textContent;
+  if (!text) {
+    setStatus(isErrors ? 'No errors to copy.' : 'Terminal output is empty.');
+    return;
+  }
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    }
+  } catch { /* fallback below */ }
+  if (!copied) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    ta.remove();
+  }
+  if (!copied) {
+    setStatus('Could not copy to clipboard.', 'error');
+    return;
+  }
+  const btn = $('copy-console');
+  if (btn) {
+    btn.innerHTML = ICON_CHECK;
+    btn.classList.add('copied');
+    if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+    copyFeedbackTimer = setTimeout(() => {
+      btn.innerHTML = ICON_COPY;
+      btn.classList.remove('copied');
+      copyFeedbackTimer = null;
+    }, 1200);
+  }
+  setStatus(isErrors ? 'Copied errors.' : 'Copied terminal output.');
+}
+
+function saveCanvasAsPng() {
+  const rawBase = files[active]?.name
+    ? files[active].name.replace(/\.[^.]+$/, '')
+    : ($('canvas-title')?.textContent?.trim() || 'canvas');
+  const safeBase = rawBase.replace(/[^a-zA-Z0-9._-]+/g, '_') || 'canvas';
+  const filename = `${safeBase}.png`;
+  canvas.toBlob((blob) => {
+    if (!blob) {
+      setStatus('Could not export canvas image.', 'error');
+      return;
+    }
+    triggerBlobDownload(blob, filename);
+    setStatus(`Saved ${filename}.`);
+  }, 'image/png');
+}
+
+function setWaitingForInput(flag) {
+  const waiting = !!flag;
+  panels.terminal.classList.toggle('waiting-input', waiting);
+  if (waiting && !pointerOverCanvas && panels.terminal.classList.contains('active')) {
+    termInput.focus();
+  }
+}
+
+$('copy-console').onclick = copyConsoleOutput;
+$('save-canvas').onclick = saveCanvasAsPng;
 $('clear-console').onclick = clearConsole;
 $('clear').onclick = clearAll;
 
@@ -2502,11 +2574,13 @@ function createWorker() {
     switch (msg.type) {
       case 'status': setStatus(msg.text, 'busy'); break;
       case 'running': break;
+      case 'waitingInput': setWaitingForInput(msg.waiting); break;
       case 'draw': paint(msg.cmd); break;
       case 'stdout': append('stdout', msg.text); break;
       case 'stderr': append('stderr', msg.text); break;
       case 'compileError':
       case 'runtimeError':
+        setWaitingForInput(false);
         restoreBestFrame();
         if (msg.type === 'compileError' && Array.isArray(msg.missingSymbols) && msg.missingSymbols.length) {
           append('errors', formatMissingSymbolError(msg.missingSymbols, lastRunContext) + '\n');
@@ -2520,6 +2594,7 @@ function createWorker() {
         $('stop').disabled = true;
         break;
       case 'done':
+        setWaitingForInput(false);
         restoreBestFrame();
         setStatus(`Finished in ${msg.ms} ms (exit ${msg.result.exitCode}).`);
         running = false;
@@ -2529,6 +2604,7 @@ function createWorker() {
     }
   };
   w.onerror = (e) => {
+    setWaitingForInput(false);
     append('errors', 'Worker error: ' + e.message + '\n');
     setStatus('Worker error.', 'error');
     running = false;
@@ -2550,6 +2626,7 @@ function stop() {
   worker.terminate();
   worker = createWorker();
   worker.postMessage({ type: 'warm' });
+  setWaitingForInput(false);
   running = false;
   syncEditorActionStates();
   $('stop').disabled = true;
@@ -2585,6 +2662,7 @@ function run(mode = 'current') {
     mode,
     activeName: activeTab.path || activeTab.name,
   };
+  setWaitingForInput(false);
   running = true;
   syncEditorActionStates();
   $('stop').disabled = false;
