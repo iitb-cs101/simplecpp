@@ -197,6 +197,24 @@ button.icon.sm.help-btn {
   padding: 4px 6px 4px calc(8px + var(--depth, 0) * 14px);
   cursor: pointer; color: var(--fg); position: relative; min-height: 26px;
 }
+.tree-row::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 15px;
+  width: calc(var(--depth, 0) * 14px);
+  pointer-events: none;
+  background-image: linear-gradient(to right, var(--indent-guide) 0, var(--indent-guide) 1px, transparent 1px);
+  background-size: 14px 100%;
+  background-repeat: repeat-x;
+}
+.file-tree:hover .tree-row::after {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--fg) 16%, transparent) 0,
+    color-mix(in srgb, var(--fg) 16%, transparent) 1px,
+    transparent 1px
+  );
+}
 .tree-row:hover { background: var(--bg2); }
 .tree-row.selected-folder,
 .tree-row.selected-node { background: rgba(108, 182, 255, 0.10); }
