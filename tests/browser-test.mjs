@@ -936,6 +936,7 @@ check('single-click replaces current file with clicked file',
   (await page.locator('#file-tabs .tab').count()) === 1 &&
   await page.locator('.tree-row[data-path="Mixed/good.cpp"]').evaluate(el => el.classList.contains('active-file')));
 check('tab displays folder path next to file name for files inside folders',
+  (await page.locator('#file-tabs .tab .tab-icon.cpp').count()) === 1 &&
   (await page.locator('#file-tabs .tab .tab-name').first().textContent()) === 'good.cpp' &&
   (await page.locator('#file-tabs .tab .tab-path').first().textContent()) === 'Mixed');
 
@@ -951,6 +952,26 @@ await page.locator('.tree-row[data-path="Mixed/good.cpp"]').dblclick();
 await waitFor(/Opened Mixed\/good\.cpp/);
 check('double-click opens file in a new tab alongside current file',
   (await page.locator('#file-tabs .tab').count()) === 2);
+
+// Right-click tab context menu: Close others keeps only the right-clicked tab.
+await page.locator('#file-tabs .tab').nth(1).click({ button: 'right' });
+await page.waitForSelector('#tab-context-menu:not([hidden])');
+await page.locator('#tab-context-menu button', { hasText: /^Close others$/ }).click();
+check('tab context menu Close others leaves only that tab open',
+  (await page.locator('#file-tabs .tab').count()) === 1 &&
+  /good\.cpp/.test(await page.locator('#file-tabs .tab.active').textContent()));
+
+// Re-open welcome_lab.cpp alongside good.cpp, then middle-click to close welcome_lab.cpp.
+await page.locator('.tree-row[data-path="welcome_lab.cpp"]').dblclick();
+await waitFor(/Opened welcome_lab\.cpp/);
+await page.locator('#file-tabs .tab').nth(1).click({ button: 'middle' });
+check('middle-clicking a tab closes it',
+  (await page.locator('#file-tabs .tab').count()) === 1 &&
+  /good\.cpp/.test(await page.locator('#file-tabs .tab.active').textContent()));
+
+await openSidebarFile('welcome_lab.cpp');
+await page.locator('.tree-row[data-path="Mixed/good.cpp"]').dblclick();
+await waitFor(/Opened Mixed\/good\.cpp/);
 
 await page.locator('.tree-row[data-path="welcome_lab.cpp"]').dblclick();
 await page.waitForTimeout(300);

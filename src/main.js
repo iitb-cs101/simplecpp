@@ -260,6 +260,19 @@ function syncEditorActionStates() {
   if (termPanel) termPanel.classList.toggle('is-running', running);
 }
 
+const ICON_FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.4c.4 0 .75.18.98.5l.72 1h5.5a1.2 1.2 0 0 1 1.2 1.2v1H1.5z" fill="currentColor" fill-opacity="0.72"/><rect x="1.5" y="5.5" width="13" height="7.7" rx="1.3" fill="currentColor"/></svg>';
+const ICON_FOLDER_OPEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.3c.4 0 .76.19.98.52l.67.98h5.15a1.2 1.2 0 0 1 1.2 1.2V7H1.5z" fill="currentColor" fill-opacity="0.62"/><path d="M1.2 7.3a1 1 0 0 1 1-.8h11.6a1 1 0 0 1 .98 1.2l-1.1 4.6a1.2 1.2 0 0 1-1.17.92H3.05a1.2 1.2 0 0 1-1.17-.95z" fill="currentColor"/></svg>';
+const ICON_FILE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.2A1.2 1.2 0 0 1 4.2 1h5.1L13 4.7v9.1A1.2 1.2 0 0 1 11.8 15H4.2A1.2 1.2 0 0 1 3 13.8z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.2 1v3.8H13z" fill="currentColor" fill-opacity="0.7"/><path d="M5.4 8.2h5.2M5.4 10.9h3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+const ICON_NEW_FILE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h6.5L13 5v9.5H3zM9.5 1.5V5H13M8 7.5v4M6 9.5h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_NEW_FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h4.5l1.5 1.8h7v7.7h-13zM8 7.3v3.8M6.1 9.2h3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_MORE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12.5" cy="8" r="1.2" fill="currentColor"/></svg>';
+
+function getFileIconClass(name) {
+  if (isHeaderFile(name)) return 'header';
+  if (isSourceFile(name)) return 'cpp';
+  return 'text';
+}
+
 function getTabFolderPath(file) {
   if (!file.path) return '';
   const slash = file.path.lastIndexOf('/');
@@ -275,6 +288,25 @@ function renderTabs() {
     tab.className = 'tab' + (i === active ? ' active' : '') + (isTabDirty(f) ? ' dirty' : '');
     if (f.path) tab.title = f.path;
     tab.onclick = () => selectFile(i);
+    tab.onmousedown = (e) => {
+      if (e.button === 1) e.preventDefault();
+    };
+    tab.onauxclick = (e) => {
+      if (e.button === 1) {
+        e.preventDefault();
+        e.stopPropagation();
+        removeFile(i);
+      }
+    };
+    tab.oncontextmenu = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openTabMenu(i, e);
+    };
+    const icon = document.createElement('span');
+    icon.className = 'tab-icon ' + getFileIconClass(f.name);
+    icon.innerHTML = ICON_FILE;
+    tab.appendChild(icon);
     const name = document.createElement('span');
     name.className = 'tab-name';
     name.textContent = f.name;
@@ -296,7 +328,18 @@ function renderTabs() {
   });
   syncEditorActionStates();
   updateDirtyIndicators();
+  const activeTabEl = box.children[active];
+  if (activeTabEl) {
+    activeTabEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
 }
+
+$('file-tabs').addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.currentTarget.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }
+}, { passive: false });
 
 function syncEditorFromActive() {
   syncingEditor = true;
@@ -352,6 +395,73 @@ async function removeFile(i) {
     active -= 1;
   }
   syncEditorFromActive();
+}
+
+async function saveDirtyTabList(dirtyTabs) {
+  for (const t of dirtyTabs) {
+    if (t.nodeId) {
+      updateFileContent(workspace, t.nodeId, t.content);
+    } else {
+      const idx = files.indexOf(t);
+      if (idx >= 0) selectFile(idx);
+      const saved = await saveCurrentProject();
+      if (!saved) return false;
+    }
+  }
+  return true;
+}
+
+async function closeOtherFiles(keepIndex) {
+  if (keepIndex < 0 || keepIndex >= files.length || files.length <= 1) return;
+  syncActiveBuffer();
+  const kept = files[keepIndex];
+  const others = files.filter((_, idx) => idx !== keepIndex);
+  const dirtyOthers = others.filter(isTabDirty);
+  if (dirtyOthers.length) {
+    const choice = await promptUnsavedChanges('closing other tabs', dirtyOthers);
+    if (!choice || choice === 'cancel') return;
+    if (choice === 'save' && !(await saveDirtyTabList(dirtyOthers))) return;
+  }
+  files = [kept];
+  active = 0;
+  syncEditorFromActive();
+}
+
+async function closeAllFiles() {
+  if (!files.length) return;
+  syncActiveBuffer();
+  const dirtyTabs = files.filter(isTabDirty);
+  if (dirtyTabs.length) {
+    const choice = await promptUnsavedChanges('closing all tabs', dirtyTabs);
+    if (!choice || choice === 'cancel') return;
+    if (choice === 'save' && !(await saveDirtyTabList(dirtyTabs))) return;
+  }
+  files = [];
+  active = -1;
+  currentExampleName = null;
+  select.value = '';
+  syncEditorFromActive();
+}
+
+function revealFileInSidebar(nodeId) {
+  const node = getNodeById(workspace, nodeId);
+  if (!node) return;
+  if ($('app').classList.contains('sidebar-collapsed')) {
+    $('app').classList.remove('sidebar-collapsed');
+    $('toggle-sidebar').setAttribute('aria-expanded', 'true');
+    mainSplitter.refresh();
+    view.requestMeasure();
+  }
+  if (filterQuery.trim()) {
+    filterQuery = '';
+    $('sidebar-search').value = '';
+  }
+  expandAncestors(workspace, nodeId);
+  selectedNodeId = nodeId;
+  selectedFolderId = node.parentId ?? null;
+  renderFileTree();
+  const row = $('file-tree')?.querySelector(`.tree-row[data-id="${CSS.escape(nodeId)}"]`);
+  if (row) row.scrollIntoView({ block: 'nearest' });
 }
 
 /* ---------------- fast tooltips ---------------- */
@@ -571,8 +681,8 @@ function loadExample(name) {
   return true;
 }
 
-function promptUnsavedChanges(actionLabel = 'continuing') {
-  const dirtyNames = files.filter(isTabDirty).map(f => f.path || f.name);
+function promptUnsavedChanges(actionLabel = 'continuing', targetFiles = files) {
+  const dirtyNames = targetFiles.filter(isTabDirty).map(f => f.path || f.name);
   const targetDesc = dirtyNames.length === 1
     ? `"${dirtyNames[0]}"`
     : (dirtyNames.length > 1
@@ -617,18 +727,6 @@ select.onchange = async () => {
 };
 
 /* ---------------- saved files sidebar ---------------- */
-const ICON_FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.4c.4 0 .75.18.98.5l.72 1h5.5a1.2 1.2 0 0 1 1.2 1.2v1H1.5z" fill="currentColor" fill-opacity="0.72"/><rect x="1.5" y="5.5" width="13" height="7.7" rx="1.3" fill="currentColor"/></svg>';
-const ICON_FOLDER_OPEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.3c.4 0 .76.19.98.52l.67.98h5.15a1.2 1.2 0 0 1 1.2 1.2V7H1.5z" fill="currentColor" fill-opacity="0.62"/><path d="M1.2 7.3a1 1 0 0 1 1-.8h11.6a1 1 0 0 1 .98 1.2l-1.1 4.6a1.2 1.2 0 0 1-1.17.92H3.05a1.2 1.2 0 0 1-1.17-.95z" fill="currentColor"/></svg>';
-const ICON_FILE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.2A1.2 1.2 0 0 1 4.2 1h5.1L13 4.7v9.1A1.2 1.2 0 0 1 11.8 15H4.2A1.2 1.2 0 0 1 3 13.8z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.2 1v3.8H13z" fill="currentColor" fill-opacity="0.7"/><path d="M5.4 8.2h5.2M5.4 10.9h3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
-
-function getFileIconClass(name) {
-  if (isHeaderFile(name)) return 'header';
-  if (isSourceFile(name)) return 'cpp';
-  return 'text';
-}
-const ICON_NEW_FILE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h6.5L13 5v9.5H3zM9.5 1.5V5H13M8 7.5v4M6 9.5h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ICON_NEW_FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h4.5l1.5 1.8h7v7.7h-13zM8 7.3v3.8M6.1 9.2h3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ICON_MORE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12.5" cy="8" r="1.2" fill="currentColor"/></svg>';
 
 function syncOpenTabsFromWorkspace({ syncContent = false } = {}) {
   let activeContentChanged = false;
@@ -1220,13 +1318,70 @@ const importMenu = $('import-menu');
 const exportBtn = $('sidebar-export-btn');
 const exportMenu = $('export-menu');
 const treeCtxMenu = $('tree-context-menu');
+const tabCtxMenu = $('tab-context-menu');
 
 function closeAllMenus() {
   if (importMenu) importMenu.hidden = true;
   if (exportMenu) exportMenu.hidden = true;
   if (treeCtxMenu) treeCtxMenu.hidden = true;
+  if (tabCtxMenu) tabCtxMenu.hidden = true;
   if (importBtn) importBtn.setAttribute('aria-expanded', 'false');
   if (exportBtn) exportBtn.setAttribute('aria-expanded', 'false');
+}
+
+function positionFloatingMenu(menu, anchorOrEvent) {
+  menu.hidden = false;
+  const menuRect = menu.getBoundingClientRect();
+  const margin = 8;
+  let x, y;
+  if (anchorOrEvent instanceof Element) {
+    const r = anchorOrEvent.getBoundingClientRect();
+    x = r.right - menuRect.width;
+    y = r.bottom + 4;
+    if (x < margin) x = r.left;
+  } else {
+    x = anchorOrEvent.clientX;
+    y = anchorOrEvent.clientY;
+  }
+  x = Math.max(margin, Math.min(window.innerWidth - menuRect.width - margin, x));
+  if (y + menuRect.height + margin > window.innerHeight) {
+    y = Math.max(margin, y - menuRect.height - (anchorOrEvent instanceof Element ? anchorOrEvent.getBoundingClientRect().height + 8 : 0));
+  }
+  menu.style.left = `${Math.round(x)}px`;
+  menu.style.top = `${Math.round(y)}px`;
+}
+
+function openTabMenu(tabIndex, event) {
+  const target = files[tabIndex];
+  if (!target || !tabCtxMenu) return;
+  closeAllMenus();
+  hideTooltip();
+  tabCtxMenu.innerHTML = '';
+
+  const addItem = (label, onClick, { disabled = false, danger = false } = {}) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', 'menuitem');
+    btn.disabled = disabled;
+    if (danger) btn.className = 'danger';
+    btn.textContent = label;
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      closeAllMenus();
+      onClick();
+    };
+    tabCtxMenu.appendChild(btn);
+  };
+
+  addItem('Close', () => removeFile(tabIndex));
+  addItem('Close others', () => closeOtherFiles(tabIndex), { disabled: files.length <= 1 });
+  addItem('Close all', () => closeAllFiles());
+  if (target.nodeId) {
+    tabCtxMenu.appendChild(document.createElement('hr'));
+    addItem('Reveal in Saved Files', () => revealFileInSidebar(target.nodeId));
+  }
+
+  positionFloatingMenu(tabCtxMenu, event);
 }
 
 function openTreeMenu(node, anchorOrEvent) {
@@ -1282,25 +1437,7 @@ function openTreeMenu(node, anchorOrEvent) {
     addItem('Delete', () => promptDeleteNode(node.id), { danger: true });
   }
 
-  treeCtxMenu.hidden = false;
-  const menuRect = treeCtxMenu.getBoundingClientRect();
-  const margin = 8;
-  let x, y;
-  if (anchorOrEvent instanceof Element) {
-    const r = anchorOrEvent.getBoundingClientRect();
-    x = r.right - menuRect.width;
-    y = r.bottom + 4;
-    if (x < margin) x = r.left;
-  } else {
-    x = anchorOrEvent.clientX;
-    y = anchorOrEvent.clientY;
-  }
-  x = Math.max(margin, Math.min(window.innerWidth - menuRect.width - margin, x));
-  if (y + menuRect.height + margin > window.innerHeight) {
-    y = Math.max(margin, y - menuRect.height - (anchorOrEvent instanceof Element ? anchorOrEvent.getBoundingClientRect().height + 8 : 0));
-  }
-  treeCtxMenu.style.left = `${Math.round(x)}px`;
-  treeCtxMenu.style.top = `${Math.round(y)}px`;
+  positionFloatingMenu(treeCtxMenu, anchorOrEvent);
 }
 
 function toggleMenu(btn, menu) {
@@ -1317,10 +1454,12 @@ importBtn.onclick = (e) => { e.stopPropagation(); toggleMenu(importBtn, importMe
 exportBtn.onclick = (e) => { e.stopPropagation(); toggleMenu(exportBtn, exportMenu); };
 document.addEventListener('click', (e) => {
   if (!(e.target instanceof Element)) return;
-  if (!e.target.closest('.menu-anchor') && !e.target.closest('#tree-context-menu')) closeAllMenus();
+  if (!e.target.closest('.menu-anchor') && !e.target.closest('#tree-context-menu') && !e.target.closest('#tab-context-menu')) closeAllMenus();
 });
 document.addEventListener('scroll', (e) => {
-  if (treeCtxMenu && !treeCtxMenu.hidden && !(e.target instanceof Element && e.target.closest('#tree-context-menu'))) {
+  const insideTreeMenu = e.target instanceof Element && e.target.closest('#tree-context-menu');
+  const insideTabMenu = e.target instanceof Element && e.target.closest('#tab-context-menu');
+  if ((treeCtxMenu && !treeCtxMenu.hidden && !insideTreeMenu) || (tabCtxMenu && !tabCtxMenu.hidden && !insideTabMenu)) {
     closeAllMenus();
   }
 }, true);
