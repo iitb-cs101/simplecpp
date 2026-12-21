@@ -1317,16 +1317,31 @@ const importBtn = $('sidebar-import-btn');
 const importMenu = $('import-menu');
 const exportBtn = $('sidebar-export-btn');
 const exportMenu = $('export-menu');
+const buildSettingsBtn = $('build-settings-btn');
+const buildSettingsMenu = $('build-settings-menu');
 const treeCtxMenu = $('tree-context-menu');
 const tabCtxMenu = $('tab-context-menu');
 
 function closeAllMenus() {
   if (importMenu) importMenu.hidden = true;
   if (exportMenu) exportMenu.hidden = true;
+  if (buildSettingsMenu) buildSettingsMenu.hidden = true;
   if (treeCtxMenu) treeCtxMenu.hidden = true;
   if (tabCtxMenu) tabCtxMenu.hidden = true;
   if (importBtn) importBtn.setAttribute('aria-expanded', 'false');
   if (exportBtn) exportBtn.setAttribute('aria-expanded', 'false');
+  if (buildSettingsBtn) buildSettingsBtn.setAttribute('aria-expanded', 'false');
+}
+
+function syncBuildSettingsIndicator() {
+  if (!buildSettingsBtn) return;
+  const mode = $('build-mode')?.value === 'quality' ? 'Quality' : 'Fast';
+  const sanitizeOn = !!$('sanitize')?.checked;
+  const isCustom = mode !== 'Fast' || !sanitizeOn;
+  buildSettingsBtn.classList.toggle('is-custom', isCustom);
+  const tip = `Build settings (${mode} · Sanitize ${sanitizeOn ? 'on' : 'off'})`;
+  buildSettingsBtn.removeAttribute('title');
+  buildSettingsBtn.dataset.tooltip = tip;
 }
 
 function positionFloatingMenu(menu, anchorOrEvent) {
@@ -1452,6 +1467,12 @@ function toggleMenu(btn, menu) {
 
 importBtn.onclick = (e) => { e.stopPropagation(); toggleMenu(importBtn, importMenu); };
 exportBtn.onclick = (e) => { e.stopPropagation(); toggleMenu(exportBtn, exportMenu); };
+if (buildSettingsBtn && buildSettingsMenu) {
+  buildSettingsBtn.onclick = (e) => { e.stopPropagation(); toggleMenu(buildSettingsBtn, buildSettingsMenu); };
+  $('build-mode').addEventListener('change', syncBuildSettingsIndicator);
+  $('sanitize').addEventListener('change', syncBuildSettingsIndicator);
+  syncBuildSettingsIndicator();
+}
 document.addEventListener('click', (e) => {
   if (!(e.target instanceof Element)) return;
   if (!e.target.closest('.menu-anchor') && !e.target.closest('#tree-context-menu') && !e.target.closest('#tab-context-menu')) closeAllMenus();

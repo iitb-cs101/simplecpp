@@ -304,6 +304,32 @@ button.danger-btn { background: #ef4444; color: #1b0707; border-color: #ef4444; 
 .popup-menu button.danger:hover { color: var(--red); }
 .popup-menu button:disabled { opacity: 0.4; cursor: default; }
 .popup-menu hr { border: none; border-top: 1px solid var(--border); margin: 3px 4px; }
+.topbar-menu-anchor { flex: 0 0 auto; }
+#build-settings-btn { position: relative; }
+#build-settings-btn.is-custom::after {
+  content: ''; position: absolute; top: 2px; right: 2px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+}
+.topbar-popover {
+  top: calc(100% + 6px); bottom: auto; min-width: 245px; padding: 10px 12px; gap: 10px;
+  z-index: 120;
+}
+.popover-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.popover-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 12.5px; color: var(--fg);
+}
+.popover-row select { padding: 3px 8px; font-size: 12px; }
+.popover-check {
+  display: flex; align-items: flex-start; gap: 8px; cursor: pointer; color: var(--fg);
+  font-size: 12.5px; line-height: 1.35;
+}
+.popover-check input[type="checkbox"] { accent-color: var(--accent); margin: 3px 0 0; flex: 0 0 auto; }
+.popover-check strong { display: block; font-weight: 600; }
+.popover-check small { display: block; font-size: 11px; color: var(--muted); }
 .tree-ctx-menu {
   position: fixed; bottom: auto; left: auto; right: auto; min-width: 180px; z-index: 900;
 }

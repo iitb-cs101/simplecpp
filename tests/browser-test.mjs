@@ -226,14 +226,18 @@ check('console-only program auto-collapses Graphics pane and focuses terminal in
 
 /* 7. Quality build (-Ofast) still compiles, links and runs. */
 console.log('\nQuality build');
+await page.click('#build-settings-btn');
 await page.selectOption('#build-mode', 'quality');
+await page.keyboard.press('Escape');
 await page.locator('#editor .cm-content').click();
 await page.keyboard.press('ControlOrMeta+A');
 await page.keyboard.insertText('#include <simplecpp>\nint main(){ cout << 1.5 + 1.5 << endl; return 0; }');
 await page.click('#run');
 await waitFinished();
 check('quality build runs', /^3\s*$/m.test(await stdout()), JSON.stringify(await stdout()));
+await page.click('#build-settings-btn');
 await page.selectOption('#build-mode', 'fast');
+await page.keyboard.press('Escape');
 
 /* 8. Multi-line stdin: Shift+Enter and pasted test cases. */
 console.log('\nMulti-line stdin');
@@ -275,8 +279,10 @@ check('file I/O works', /hello file/.test(await stdout()), JSON.stringify(await 
 
 /* 10. Sanitizer reports undefined behaviour instead of a silent bad value. */
 console.log('\nSanitizer');
+await page.click('#build-settings-btn');
 check('sanitizer defaults on', await page.isChecked('#sanitize'));
 await page.uncheck('#sanitize');
+await page.keyboard.press('Escape');
 await page.locator('#editor .cm-content').click();
 await page.keyboard.press('ControlOrMeta+A');
 await page.keyboard.insertText('#include <simplecpp>\nint main(){ int* x = 0; cout << *x << std::endl; return 0; }');
@@ -284,7 +290,9 @@ await page.click('#run');
 await waitFinished();
 check('plain build still completes', /Finished in/.test(await status()), await status());
 check('no sanitizer warning when unchecked', !/Undefined behaviour/.test(await errors()));
+await page.click('#build-settings-btn');
 await page.check('#sanitize');
+await page.keyboard.press('Escape');
 await page.click('#run');
 await waitFor(/Runtime error/i);
 const sanErr = await errors();
@@ -301,7 +309,9 @@ await waitFinished();
 check('sanitized Welcome example runs',
   /Hello, Sanitize!/.test(await stdout()) && !/not a Function/.test(await errors()),
   JSON.stringify((await stdout()).slice(-120)));
+await page.click('#build-settings-btn');
 await page.uncheck('#sanitize');
+await page.keyboard.press('Escape');
 
 /* 11. Format runs clang-format on the active file. */
 console.log('\nFormat');
