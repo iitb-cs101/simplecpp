@@ -2254,10 +2254,28 @@ function showPanel(name) {
 }
 document.querySelectorAll('#console-tabs button').forEach(b => b.onclick = () => showPanel(b.dataset.panel));
 
+function countErrors(text) {
+  const trimmed = (text || '').trim();
+  if (!trimmed) return 0;
+  const diagMatches = trimmed.match(/(?:^|\n)[^\n]*:\s*(?:fatal\s+)?error:/g);
+  if (diagMatches && diagMatches.length) return diagMatches.length;
+  return 1;
+}
+
+function updateErrorBadge() {
+  const badge = $('errors-badge');
+  if (!badge) return;
+  const count = countErrors(panels.errors.textContent);
+  badge.textContent = count > 0 ? String(count) : '';
+  badge.hidden = count === 0;
+  badge.parentElement?.classList.toggle('has-errors', count > 0);
+}
+
 function append(kind, text) {
   if (!text) return;
   if (kind === 'errors') {
     panels.errors.textContent += text;
+    updateErrorBadge();
     if (text.trim()) showPanel('errors');
     return;
   }
@@ -2271,6 +2289,7 @@ function append(kind, text) {
 function clearConsole() {
   termLog.textContent = '';
   panels.errors.textContent = '';
+  updateErrorBadge();
 }
 function clearAll() {
   clearConsole();

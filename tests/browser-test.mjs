@@ -299,10 +299,17 @@ const sanErr = await errors();
 check('sanitizer catches null deref',
   /Undefined behaviour: null pointer dereference/.test(sanErr) && /main\.cpp:\d+:\d+/.test(sanErr),
   sanErr.slice(0, 200));
+check('Errors tab shows pill badge when errors are present',
+  await page.locator('#errors-badge').isVisible() &&
+  (await page.locator('#errors-badge').textContent()) === '1');
 
 console.log('\nSanitized real program');
 await page.click('#console-tabs button[data-panel="terminal"]');
+check('Errors pill badge remains visible when switched back to Terminal',
+  await page.locator('#errors-badge').isVisible());
 await selectExample('Welcome');
+check('Errors pill badge clears when switching examples',
+  !(await page.locator('#errors-badge').isVisible()));
 await page.fill('#term-input', 'Sanitize');
 await page.click('#run');
 await waitFinished();
