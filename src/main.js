@@ -2325,8 +2325,35 @@ function setWaitingForInput(flag) {
   }
 }
 
+let graphicsCollapsed = false;
+function setGraphicsCollapsed(collapsed) {
+  graphicsCollapsed = !!collapsed;
+  const outputPane = $('output-pane');
+  const toggleBtn = $('toggle-graphics');
+  if (outputPane) outputPane.classList.toggle('graphics-collapsed', graphicsCollapsed);
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-expanded', String(!graphicsCollapsed));
+    const tip = graphicsCollapsed ? 'Expand graphics pane' : 'Collapse graphics pane';
+    toggleBtn.removeAttribute('title');
+    toggleBtn.dataset.tooltip = tip;
+  }
+  if (!graphicsCollapsed) outputSplitter.refresh();
+  termSplitter.refresh();
+}
+
+$('toggle-graphics').onclick = (e) => {
+  e.stopPropagation();
+  hideTooltip();
+  setGraphicsCollapsed(!graphicsCollapsed);
+};
+$('graphics-head').onclick = (e) => {
+  if (e.target instanceof Element && e.target.closest('#save-canvas')) return;
+  hideTooltip();
+  setGraphicsCollapsed(!graphicsCollapsed);
+};
+
 $('copy-console').onclick = copyConsoleOutput;
-$('save-canvas').onclick = saveCanvasAsPng;
+$('save-canvas').onclick = (e) => { e.stopPropagation(); saveCanvasAsPng(); };
 $('clear-console').onclick = clearConsole;
 $('clear').onclick = clearAll;
 
@@ -2386,6 +2413,7 @@ function paint(cmd) {
   const color = css(cmd.color ?? 0);
   switch (cmd.op) {
     case 'init': {
+      if (graphicsCollapsed) setGraphicsCollapsed(false);
       canvas.width = cmd.w; canvas.height = cmd.h;
       [bgCanvas, ctxBg] = makeLayer(cmd.w, cmd.h);
       [frameCanvas, ctxFrame] = makeLayer(cmd.w, cmd.h);
@@ -2573,7 +2601,14 @@ function createWorker() {
   w.onmessage = ({ data: msg }) => {
     switch (msg.type) {
       case 'status': setStatus(msg.text, 'busy'); break;
-      case 'running': break;
+      case 'running':
+        if (msg.usesGraphics) {
+          if (graphicsCollapsed) setGraphicsCollapsed(false);
+        } else {
+          if (!graphicsCollapsed) setGraphicsCollapsed(true);
+          if (panels.terminal.classList.contains('active')) termInput.focus();
+        }
+        break;
       case 'waitingInput': setWaitingForInput(msg.waiting); break;
       case 'draw': paint(msg.cmd); break;
       case 'stdout': append('stdout', msg.text); break;

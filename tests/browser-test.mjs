@@ -102,11 +102,22 @@ check('multi-file output', /flower\(\) returned 16/.test(await stdout()));
 check('multi-file compiles', !(await errors()).trim(), (await errors()).slice(0, 160));
 check('multi-file graphics', (await inkPixels()) > 1000);
 
-/* 3. Turtle art example (turtleSim API). */
+/* 3. Turtle art example (turtleSim API) & collapsible Graphics auto-expand. */
 console.log('\nTurtle art');
+await page.click('#toggle-graphics');
+check('clicking Graphics toggle collapses canvas and hides save PNG button',
+  await page.locator('#output-pane.graphics-collapsed').count() === 1 &&
+  !(await page.locator('#canvas-wrap').isVisible()) &&
+  !(await page.locator('#save-canvas').isVisible()) &&
+  (await page.locator('#toggle-graphics').getAttribute('aria-expanded')) === 'false');
 await page.selectOption('#example-select', 'Turtle art');
 await page.click('#run');
 await waitFinished();
+check('graphics program auto-expands collapsed Graphics pane',
+  await page.locator('#output-pane.graphics-collapsed').count() === 0 &&
+  await page.locator('#canvas-wrap').isVisible() &&
+  await page.locator('#save-canvas').isVisible() &&
+  (await page.locator('#toggle-graphics').getAttribute('aria-expanded')) === 'true');
 check('turtleSim runs', /Done drawing/.test(await stdout()), (await stdout()).slice(0, 120));
 check('turtleSim draws', (await inkPixels()) > 100, (await inkPixels()) + ' pixels');
 
@@ -208,6 +219,10 @@ await page.keyboard.insertText('#include <simplecpp>\nint main(){ wait(0.05); co
 await page.click('#run');
 await waitFinished();
 check('wait() completes', /waited ok/.test(await stdout()), JSON.stringify(await stdout()));
+check('console-only program auto-collapses Graphics pane and focuses terminal input',
+  await page.locator('#output-pane.graphics-collapsed').count() === 1 &&
+  !(await page.locator('#canvas-wrap').isVisible()) &&
+  await page.evaluate(() => document.activeElement?.id === 'term-input'));
 
 /* 7. Quality build (-Ofast) still compiles, links and runs. */
 console.log('\nQuality build');

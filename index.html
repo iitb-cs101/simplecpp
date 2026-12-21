@@ -194,8 +194,11 @@
 
           <section class="pane output-pane" id="output-pane">
             <div class="graphics-area" id="graphics-area">
-              <div class="pane-head">
-                <span class="pane-title">Graphics</span>
+              <div class="pane-head graphics-head" id="graphics-head">
+                <button id="toggle-graphics" class="icon sm graphics-toggle" type="button" title="Collapse graphics pane" aria-label="Toggle graphics pane" aria-expanded="true">
+                  <span class="graphics-chevron" aria-hidden="true">▸</span>
+                  <span class="pane-title">Graphics</span>
+                </button>
                 <span id="canvas-title" class="muted"></span>
                 <button id="save-canvas" class="icon sm" title="Save canvas as PNG" aria-label="Save canvas as PNG">
                   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2A1.2 1.2 0 0 1 3.2 4h1.7l1-1.5h4.2l1 1.5h1.7A1.2 1.2 0 0 1 14 5.2v7.1a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 12.3z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><circle cx="8" cy="8.6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>

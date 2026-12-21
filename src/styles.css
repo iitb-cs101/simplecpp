@@ -438,6 +438,24 @@ body.resizing { user-select: none; }
 .editor-foot-right { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 
 .graphics-area { flex: 0 0 var(--graphics-height, 55%); display: flex; flex-direction: column; min-height: 0; }
+.graphics-head { cursor: pointer; user-select: none; }
+.graphics-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 6px 3px 0; color: var(--fg); background: transparent; border: none;
+}
+.graphics-toggle:hover:not(:disabled) { color: var(--active-fg); background: transparent; border-color: transparent; }
+.graphics-chevron {
+  display: inline-block; width: 14px; text-align: center; font-size: 11px; color: var(--muted);
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+.graphics-toggle[aria-expanded="true"] .graphics-chevron { transform: rotate(90deg); }
+.graphics-head:hover .graphics-chevron { color: var(--fg); }
+#output-pane.graphics-collapsed .graphics-area { flex: 0 0 auto; }
+#output-pane.graphics-collapsed .graphics-head:hover { background: var(--bg3); }
+#output-pane.graphics-collapsed #canvas-wrap,
+#output-pane.graphics-collapsed #output-splitter,
+#output-pane.graphics-collapsed #save-canvas,
+#output-pane.graphics-collapsed #canvas-title { display: none; }
 #canvas-wrap { flex: 1; overflow: auto; display: flex; align-items: flex-start; justify-content: center; justify-content: safe center; padding: 12px; background: var(--canvas-wrap-bg); }
 #canvas { background: #fff; box-shadow: 0 4px 20px #0008; outline: none; }
 #canvas:focus { outline: 2px solid var(--accent); outline-offset: 2px; }

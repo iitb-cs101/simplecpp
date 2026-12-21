@@ -44,7 +44,9 @@ self.onmessage = async (e) => {
       send({ type: 'compileError', text: error });
       return;
     }
-    send({ type: 'running' });
+    const usesGraphics = WebAssembly.Module.imports(module)
+      .some(i => i.module === 'env' && i.name === 'sc_initCanvas');
+    send({ type: 'running', usesGraphics });
     const result = await runModule(module, {
       eventSab,
       stdinSab,
