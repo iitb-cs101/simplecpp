@@ -542,7 +542,7 @@ function renderExampleOptions(selected) {
   select.innerHTML = '';
   const placeholder = document.createElement('option');
   placeholder.value = '';
-  placeholder.textContent = '— Choose example —';
+  placeholder.textContent = 'Examples';
   placeholder.hidden = true;
   placeholder.disabled = true;
   select.appendChild(placeholder);
@@ -1613,52 +1613,6 @@ $('toggle-sidebar').onclick = () => {
   $('toggle-sidebar').setAttribute('aria-expanded', String(!collapsed));
   mainSplitter.refresh();
   view.requestMeasure();
-};
-
-$('new-file').onclick = () => {
-  const activeNode = files[active]?.nodeId ? getNodeById(workspace, files[active].nodeId) : null;
-  const activeParentId = activeNode ? activeNode.parentId : null;
-  const isSavedContext = !!activeNode;
-
-  openModal({
-    title: 'New tab file',
-    submitLabel: 'Add',
-    build(body) {
-      const field = document.createElement('div');
-      field.className = 'ws-field';
-      field.innerHTML = '<label for="ws-modal-name">File name (e.g. utils.cpp or utils.h)</label>';
-      const input = document.createElement('input');
-      input.id = 'ws-modal-name';
-      input.type = 'text';
-      input.value = 'new.cpp';
-      input.autocomplete = 'off';
-      field.appendChild(input);
-      body.appendChild(field);
-      return { input, focus: input, selectRange: [0, 3] };
-    },
-    onSubmit({ input }) {
-      const name = input.value.trim();
-      if (!name) throw new Error('File name cannot be empty.');
-      if (files.some(f => f.name.toLowerCase() === name.toLowerCase())) {
-        throw new Error('That file is already open.');
-      }
-      syncActiveBuffer();
-      if (isSavedContext) {
-        const node = createFile(workspace, activeParentId, name, '', { autoExt: false });
-        files.push({
-          name: node.name,
-          content: node.content,
-          nodeId: node.id,
-          path: getNodePath(workspace, node.id),
-        });
-      } else {
-        files.push({ name, content: '', nodeId: null, path: null });
-      }
-      active = files.length - 1;
-      syncEditorFromActive();
-      view.focus();
-    },
-  });
 };
 
 function saveCurrentProject() {

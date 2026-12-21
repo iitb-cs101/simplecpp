@@ -78,7 +78,7 @@ export function renderHelpGuide(container, { onCopy, onZoom }) {
       <summary>4. Editor &amp; layout</summary>
       <div class="help-body">
         <ul>
-          <li><strong>Toolbar icons:</strong> Find &amp; replace, Word wrap, Font size (<code>A−</code> / <code>A+</code>), <strong>Format</strong> (4-space indentation, matching <kbd>Tab</kbd>), <code>+</code> new tab, Save, Save as, and Download active file.</li>
+          <li><strong>Toolbar icons:</strong> Find &amp; replace, Word wrap, Font size (<code>A−</code> / <code>A+</code>), <strong>Format</strong> (4-space indentation, matching <kbd>Tab</kbd>), Save, Save as, and Download active file.</li>
           <li><strong>Close all tabs:</strong> Click <code>×</code> on any tab—including the last one—to close all files.</li>
           <li><strong>Cursor &amp; theme:</strong> The editor footer shows <code>Ln, Col</code> and <code>Spaces: 4</code>. Toggle dark/light mode using the sun/moon icon in the top-right bar. Theme, word wrap, and font size are remembered across reloads.</li>
           <li><strong>Resize panels:</strong> Drag the border between any two panes (sidebar, editor, graphics, terminal, or terminal input). Double-click a border to reset its size.</li>

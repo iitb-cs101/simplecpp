@@ -75,7 +75,6 @@
             <button id="font-inc" class="icon sm font-btn" title="Increase font size (Ctrl++)" aria-label="Increase font size">A+</button>
             <span class="tool-sep" aria-hidden="true"></span>
             <button id="format" title="Format active file (Ctrl+Shift+F)">Format</button>
-            <button id="new-file" class="icon" title="New C++ file">+</button>
             <button id="save-project" class="icon" title="Save to Saved Files (Ctrl+S)" aria-label="Save file">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h9l3 3v9H2zM5 2v4h5V2M5 14V9h6v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
@@ -88,8 +87,7 @@
           </div>
         </div>
         <div class="actions">
-          <label for="example-select">Examples</label>
-          <select id="example-select"></select>
+          <select id="example-select" aria-label="Examples"></select>
           <label for="build-mode">Build</label>
           <select id="build-mode">
             <option value="fast" selected>Fast</option>
