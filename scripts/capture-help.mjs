@@ -6,7 +6,7 @@ import { mkdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { firefox } from 'playwright';
+import { chromium, firefox } from 'playwright';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public', 'help');
@@ -41,7 +41,8 @@ int main() {
 
 await mkdir(outDir, { recursive: true });
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--host', '127.0.0.1'], {
+const viteBin = join(root, 'node_modules', '.bin', 'vite');
+const server = spawn(viteBin, ['preview', '--port', String(port), '--host', '127.0.0.1'], {
   cwd: root,
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -65,7 +66,11 @@ let browser;
 try {
   if (!await waitForServer()) throw new Error('Preview server did not start:\n' + serverLog);
 
-  browser = await firefox.launch({ headless: true });
+  try {
+    browser = await firefox.launch({ headless: true });
+  } catch {
+    browser = await chromium.launch({ channel: 'chrome', headless: true });
+  }
   const page = await browser.newPage({ viewport: { width: 1280, height: 760 }, deviceScaleFactor: 2 });
 
   await page.goto(base, { waitUntil: 'load' });
@@ -121,11 +126,14 @@ try {
   await page.keyboard.press('Escape');
   console.log('Captured import-export.png');
 
-  // 3. Editor toolbar
+  // 3. Editor toolbar (in top bar) + file tabs below it
+  const toolsBox = await page.locator('.topbar .editor-tools').boundingBox();
   const editorHead = await page.locator('#editor-pane .pane-head').boundingBox();
+  const clipX = Math.max(0, Math.min(toolsBox.x - 10, editorHead.x));
+  const clipRight = toolsBox.x + toolsBox.width + 12;
   await page.screenshot({
     path: join(outDir, 'editor-toolbar.png'),
-    clip: { x: Math.max(0, editorHead.x), y: editorHead.y, width: editorHead.width, height: 130 },
+    clip: { x: clipX, y: 0, width: clipRight - clipX, height: 145 },
   });
   console.log('Captured editor-toolbar.png');
 
@@ -166,6 +174,10 @@ try {
     null, { timeout: 30000 });
   await page.fill('#term-input', '78');
   await page.locator('#term-input').focus();
+  // Unfold Graphics briefly so the terminal crop stays compact without excess empty space.
+  if (await page.locator('#output-pane.graphics-collapsed').count()) {
+    await page.click('#toggle-graphics');
+  }
   await page.waitForTimeout(150);
   const consoleBox = await page.locator('#console-area').boundingBox();
   await page.screenshot({

@@ -78,9 +78,9 @@ export function renderHelpGuide(container, { onCopy, onZoom }) {
       <summary>4. Editor &amp; layout</summary>
       <div class="help-body">
         <ul>
-          <li><strong>Toolbar icons:</strong> Find &amp; replace, Word wrap, Font size (<code>A−</code> / <code>A+</code>), <strong>Format</strong> (4-space indentation, matching <kbd>Tab</kbd>), Save, Save as, and Download active file.</li>
-          <li><strong>Close all tabs:</strong> Click <code>×</code> on any tab—including the last one—to close all files.</li>
-          <li><strong>Cursor &amp; theme:</strong> The editor footer shows <code>Ln, Col</code> and <code>Spaces: 4</code>. Toggle dark/light mode using the sun/moon icon in the top-right bar. Theme, word wrap, and font size are remembered across reloads.</li>
+          <li><strong>Toolbar icons (top bar):</strong> Find &amp; replace, Word wrap, Font size (<code>A−</code> / <code>A+</code>), <strong>Format</strong> (4-space indentation, matching <kbd>Tab</kbd>), Save, Save as, and Download active file.</li>
+          <li><strong>File tabs:</strong> Each tab shows a file-type icon and its folder path. Click <code>×</code> (or middle-click) to close a tab, or right-click a tab for <em>Close others</em>, <em>Close all</em>, and <em>Reveal in Saved Files</em>.</li>
+          <li><strong>Cursor, build settings &amp; theme:</strong> The editor footer shows <code>Ln, Col</code> and <code>Spaces: 4</code>. Use the wrench icon in the top-right bar for <strong>Build mode</strong> (Fast/Quality) and <strong>Sanitize</strong>, and the sun/moon icon to switch dark/light themes.</li>
           <li><strong>Resize panels:</strong> Drag the border between any two panes (sidebar, editor, graphics, terminal, or terminal input). Double-click a border to reset its size.</li>
         </ul>
         <table class="help-shortcuts" aria-label="Keyboard shortcuts">
@@ -94,7 +94,7 @@ export function renderHelpGuide(container, { onCopy, onZoom }) {
         </table>
         <figure class="help-figure">
           <img src="./help/editor-toolbar.png" alt="Editor toolbar buttons" loading="lazy" />
-          <figcaption>Editor header controls for search, wrapping, font size, formatting, and saving.</figcaption>
+          <figcaption>Top-bar controls for search, wrapping, font size, formatting, and saving above the file tabs.</figcaption>
         </figure>
       </div>
     </details>
@@ -121,6 +121,8 @@ export function renderHelpGuide(container, { onCopy, onZoom }) {
           <li><strong>Entering input:</strong> Type or paste into the <strong>INPUT</strong> bar at the bottom of the terminal and press <kbd>Enter</kbd> (or click <code>↵</code>). Press <kbd>Shift</kbd> + <kbd>Enter</kbd> to insert a newline, or paste a full multi-line test case before clicking <strong>Run</strong>.</li>
           <li><strong>Resize the input bar:</strong> Drag the horizontal border right above the <strong>INPUT</strong> bar upward to make more room for large test cases; double-click the border to reset it.</li>
           <li><strong>Quick focus:</strong> Clicking anywhere inside the terminal output focuses the <strong>INPUT</strong> bar automatically.</li>
+          <li><strong>Copy &amp; clear output:</strong> Use the copy and clear buttons in the Terminal header to copy output or clear the console.</li>
+          <li><strong>Collapsible Graphics &amp; PNG export:</strong> Click <strong>▾ Graphics</strong> to fold/unfold the canvas manually—console-only programs fold it automatically to maximize the terminal, and graphics programs unfold it automatically. Click the camera icon in the Graphics header to save the drawing as a <code>.png</code>.</li>
           <li><strong>Graphics interaction:</strong> Click the canvas for <code>getClick()</code>. While a program is running, hover over the canvas to send plain keypresses directly to the program instead of the input box.</li>
         </ul>
         <figure class="help-figure">
