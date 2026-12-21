@@ -935,11 +935,17 @@ await openSidebarFile('Mixed/good.cpp');
 check('single-click replaces current file with clicked file',
   (await page.locator('#file-tabs .tab').count()) === 1 &&
   await page.locator('.tree-row[data-path="Mixed/good.cpp"]').evaluate(el => el.classList.contains('active-file')));
+check('tab displays folder path next to file name for files inside folders',
+  (await page.locator('#file-tabs .tab .tab-name').first().textContent()) === 'good.cpp' &&
+  (await page.locator('#file-tabs .tab .tab-path').first().textContent()) === 'Mixed');
 
 await openSidebarFile('welcome_lab.cpp');
 check('single-click on another file closes previous and opens new one',
   (await page.locator('#file-tabs .tab').count()) === 1 &&
   /welcome_lab\.cpp/.test(await page.locator('#file-tabs .tab').first().textContent()));
+check('tab omits folder path for root-level files',
+  (await page.locator('#file-tabs .tab .tab-name').first().textContent()) === 'welcome_lab.cpp' &&
+  (await page.locator('#file-tabs .tab .tab-path').count()) === 0);
 
 await page.locator('.tree-row[data-path="Mixed/good.cpp"]').dblclick();
 await waitFor(/Opened Mixed\/good\.cpp/);

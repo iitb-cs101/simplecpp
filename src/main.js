@@ -260,20 +260,32 @@ function syncEditorActionStates() {
   if (termPanel) termPanel.classList.toggle('is-running', running);
 }
 
+function getTabFolderPath(file) {
+  if (!file.path) return '';
+  const slash = file.path.lastIndexOf('/');
+  return slash > 0 ? file.path.slice(0, slash) : '';
+}
+
 function renderTabs() {
   const box = $('file-tabs');
   box.innerHTML = '';
-  const nameCounts = new Map();
-  for (const f of files) nameCounts.set(f.name, (nameCounts.get(f.name) || 0) + 1);
 
   files.forEach((f, i) => {
     const tab = document.createElement('div');
     tab.className = 'tab' + (i === active ? ' active' : '') + (isTabDirty(f) ? ' dirty' : '');
     if (f.path) tab.title = f.path;
+    tab.onclick = () => selectFile(i);
     const name = document.createElement('span');
-    name.textContent = (nameCounts.get(f.name) > 1 && f.path) ? f.path : f.name;
-    name.onclick = () => selectFile(i);
+    name.className = 'tab-name';
+    name.textContent = f.name;
     tab.appendChild(name);
+    const folderPath = getTabFolderPath(f);
+    if (folderPath) {
+      const pathEl = document.createElement('span');
+      pathEl.className = 'tab-path';
+      pathEl.textContent = folderPath;
+      tab.appendChild(pathEl);
+    }
     const close = document.createElement('button');
     close.className = 'tab-close';
     close.textContent = '×';
