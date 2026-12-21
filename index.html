@@ -63,6 +63,29 @@
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.5L8 2.5l5.5 5M4 6.8V13.5h3V10h2v3.5h3V6.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             CS101 Home Page
           </a>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <div class="editor-tools" role="toolbar" aria-label="Editor tools">
+            <button id="editor-find" class="icon sm" title="Find and replace (Ctrl+F)" aria-label="Find and replace">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.2 10.2L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <button id="editor-wrap" class="icon sm" title="Toggle word wrap" aria-label="Toggle word wrap" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h9.5a2 2 0 0 1 0 4H9m0 0 1.8-1.8M9 12l1.8 1.8M2 12h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="font-dec" class="icon sm font-btn" title="Decrease font size (Ctrl+-)" aria-label="Decrease font size">A−</button>
+            <button id="font-inc" class="icon sm font-btn" title="Increase font size (Ctrl++)" aria-label="Increase font size">A+</button>
+            <span class="tool-sep" aria-hidden="true"></span>
+            <button id="format" title="Format active file (Ctrl+Shift+F)">Format</button>
+            <button id="new-file" class="icon" title="New C++ file">+</button>
+            <button id="save-project" class="icon" title="Save to Saved Files (Ctrl+S)" aria-label="Save file">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h9l3 3v9H2zM5 2v4h5V2M5 14V9h6v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="save-as-project" class="icon" title="Save as… (Ctrl+Shift+S)" aria-label="Save file as">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h8.5L13 4.5v5M2 2v11.5h7M5 2v3.5h4.5V2M12.5 9.5v5M10 12h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="download" class="icon" title="Download active file" aria-label="Download active file">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8m0 0 3-3m-3 3L5 6M2 12v2h12v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
         </div>
         <div class="actions">
           <label for="example-select">Examples</label>
@@ -149,26 +172,6 @@
           <section class="pane editor-pane" id="editor-pane">
             <div class="pane-head">
               <div id="file-tabs" class="tabs"></div>
-              <button id="editor-find" class="icon sm" title="Find and replace (Ctrl+F)" aria-label="Find and replace">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.2 10.2L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              </button>
-              <button id="editor-wrap" class="icon sm" title="Toggle word wrap" aria-label="Toggle word wrap" aria-pressed="false">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h9.5a2 2 0 0 1 0 4H9m0 0 1.8-1.8M9 12l1.8 1.8M2 12h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              <button id="font-dec" class="icon sm font-btn" title="Decrease font size (Ctrl+-)" aria-label="Decrease font size">A−</button>
-              <button id="font-inc" class="icon sm font-btn" title="Increase font size (Ctrl++)" aria-label="Increase font size">A+</button>
-              <span class="tool-sep" aria-hidden="true"></span>
-              <button id="format" title="Format active file (Ctrl+Shift+F)">Format</button>
-              <button id="new-file" class="icon" title="New C++ file">+</button>
-              <button id="save-project" class="icon" title="Save to Saved Files (Ctrl+S)" aria-label="Save file">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h9l3 3v9H2zM5 2v4h5V2M5 14V9h6v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              <button id="save-as-project" class="icon" title="Save as… (Ctrl+Shift+S)" aria-label="Save file as">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h8.5L13 4.5v5M2 2v11.5h7M5 2v3.5h4.5V2M12.5 9.5v5M10 12h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              <button id="download" class="icon" title="Download active file" aria-label="Download active file">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8m0 0 3-3m-3 3L5 6M2 12v2h12v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
             </div>
             <div id="editor"></div>
             <div id="editor-empty" class="editor-empty" hidden>

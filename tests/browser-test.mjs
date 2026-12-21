@@ -289,9 +289,9 @@ check('format button formats active file with 4 spaces', /int main\(\) \{\n    i
 
 /* 12. Download saves the active file under its own name. */
 console.log('\nDownload');
-check('download sits beside + in the editor header',
-  (await page.locator('#editor-pane .pane-head #download').count()) === 1 &&
-  (await page.locator('.topbar #download').count()) === 0);
+check('download sits in the top bar editor tools',
+  (await page.locator('.topbar .editor-tools #download').count()) === 1 &&
+  (await page.locator('#editor-pane .pane-head #download').count()) === 0);
 await selectExample('Multiple files');
 await page.locator('#file-tabs .tab').filter({ hasText: 'shapes.h' }).click();
 await page.locator('#editor .cm-content').click();
@@ -467,9 +467,9 @@ check('all four strokes survive program exit', strokePixels.every(n => n > 0),
 /* 19. Left sidebar: saved files, folders, nested sub-folders, compile & run, and migration. */
 console.log('\nSaved files sidebar, folders and subfolders');
 await selectExample('Blank');
-check('save icon is in the editor header',
-  (await page.locator('#editor-pane .pane-head #save-project').count()) === 1 &&
-  (await page.locator('.topbar #save-project').count()) === 0);
+check('save icon is in the top bar editor tools',
+  (await page.locator('.topbar .editor-tools #save-project').count()) === 1 &&
+  (await page.locator('#editor-pane .pane-head #save-project').count()) === 0);
 check('left sidebar is visible by default', await page.locator('#sidebar-pane').isVisible());
 
 // Create folder "Assignments", subfolder "Lab 1", and header + cpp files inside it.

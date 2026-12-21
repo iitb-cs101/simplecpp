@@ -72,6 +72,7 @@ body {
   padding: 8px 14px; background: var(--bg2); border-bottom: 1px solid var(--border);
   flex: 0 0 auto;
 }
+.topbar { flex-wrap: wrap; gap: 6px 12px; }
 .statusbar {
   gap: 16px; border-bottom: none; border-top: 1px solid var(--border); color: var(--muted);
 }
@@ -82,10 +83,10 @@ body {
   background: rgba(227, 179, 65, 0.14); border-radius: 4px; padding: 1px 8px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.brand-group { display: flex; align-items: center; gap: 10px; }
+.brand-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sidebar-toggle { padding: 4px 7px; color: var(--muted); }
 .sidebar-toggle:hover, .sidebar-toggle[aria-expanded="true"] { color: var(--fg); }
-.brand { font-weight: 650; letter-spacing: .2px; font-size: 15px; }
+.brand { font-weight: 650; letter-spacing: .2px; font-size: 15px; white-space: nowrap; }
 .home-link {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 3px 9px; border-radius: 5px; font-size: 12px; font-weight: 500;
@@ -94,7 +95,9 @@ body {
 }
 .home-link svg { width: 13px; height: 13px; flex: 0 0 13px; }
 .home-link:hover { color: var(--accent); border-color: var(--accent); }
-.actions { display: flex; align-items: center; gap: 8px; }
+.editor-tools { display: flex; align-items: center; gap: 4px; }
+.editor-tools button.icon { padding: 3px 7px; }
+.actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .actions label { color: var(--muted); }
 select, button, input { font: inherit; color: var(--fg); }
 select {
