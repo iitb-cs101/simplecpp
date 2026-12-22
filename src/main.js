@@ -215,6 +215,10 @@ function updateDirtyIndicators() {
   }
   const saveBtn = $('save-project');
   if (saveBtn) saveBtn.classList.toggle('has-unsaved', dirtyAny);
+  const mobileMoreBtnEl = $('mobile-more-btn');
+  if (mobileMoreBtnEl) mobileMoreBtnEl.classList.toggle('has-unsaved', dirtyAny);
+  const mobileCodeTab = document.querySelector('#mobile-nav button[data-tab="code"]');
+  if (mobileCodeTab) mobileCodeTab.classList.toggle('has-unsaved', dirtyAny);
   updateEditorFooter(dirtyAny);
 }
 
@@ -258,6 +262,7 @@ function syncEditorActionStates() {
   if (runAllBtn) runAllBtn.disabled = running || !hasFile;
   const termPanel = $('terminal');
   if (termPanel) termPanel.classList.toggle('is-running', running);
+  $('app')?.classList.toggle('is-running', running);
 }
 
 const ICON_FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.4c.4 0 .75.18.98.5l.72 1h5.5a1.2 1.2 0 0 1 1.2 1.2v1H1.5z" fill="currentColor" fill-opacity="0.72"/><rect x="1.5" y="5.5" width="13" height="7.7" rx="1.3" fill="currentColor"/></svg>';
@@ -446,7 +451,9 @@ async function closeAllFiles() {
 function revealFileInSidebar(nodeId) {
   const node = getNodeById(workspace, nodeId);
   if (!node) return;
-  if ($('app').classList.contains('sidebar-collapsed')) {
+  if (isMobileLayout()) {
+    setMobileTab('files');
+  } else if ($('app').classList.contains('sidebar-collapsed')) {
     $('app').classList.remove('sidebar-collapsed');
     $('toggle-sidebar').setAttribute('aria-expanded', 'true');
     mainSplitter.refresh();
@@ -678,6 +685,7 @@ function loadExample(name) {
   select.value = name;
   syncEditorFromActive();
   clearAll();
+  if (isMobileLayout()) setMobileTab('code');
   return true;
 }
 
@@ -785,6 +793,7 @@ async function openWorkspaceFile(nodeId, { append = false, skipConfirm = false }
   expandAncestors(workspace, node.id);
   syncEditorFromActive();
   setStatus(`Opened ${entry.path}.`);
+  if (isMobileLayout()) setMobileTab('code');
   view.focus();
 }
 
@@ -814,6 +823,7 @@ async function openFolderFiles(folderId) {
   clearAll();
   syncEditorFromActive();
   setStatus(`Opened ${files.length} file${files.length === 1 ? '' : 's'} from ${getNodePath(workspace, folderId)}.`);
+  if (isMobileLayout()) setMobileTab('code');
   view.focus();
 }
 
@@ -1319,18 +1329,146 @@ const exportBtn = $('sidebar-export-btn');
 const exportMenu = $('export-menu');
 const buildSettingsBtn = $('build-settings-btn');
 const buildSettingsMenu = $('build-settings-menu');
+const mobileMoreBtn = $('mobile-more-btn');
+const mobileMoreMenu = $('mobile-more-menu');
 const treeCtxMenu = $('tree-context-menu');
 const tabCtxMenu = $('tab-context-menu');
+
+const mobileQuery = window.matchMedia('(max-width: 820px)');
+function isMobileLayout() { return mobileQuery.matches; }
+
+function setMobileTab(tab) {
+  const next = (tab === 'files' || tab === 'output') ? tab : 'code';
+  $('app').dataset.mobileTab = next;
+  document.querySelectorAll('#mobile-nav button[data-tab]').forEach((btn) => {
+    const activeTab = btn.dataset.tab === next;
+    btn.classList.toggle('active', activeTab);
+    btn.setAttribute('aria-pressed', String(activeTab));
+  });
+  closeAllMenus();
+  if (next === 'code') {
+    requestAnimationFrame(() => view?.requestMeasure());
+  } else if (next === 'output') {
+    requestAnimationFrame(() => {
+      if (!graphicsCollapsed) outputSplitter.refresh();
+      termSplitter.refresh();
+    });
+  }
+}
+
+document.querySelectorAll('#mobile-nav button[data-tab]').forEach((btn) => {
+  btn.onclick = () => setMobileTab(btn.dataset.tab);
+});
 
 function closeAllMenus() {
   if (importMenu) importMenu.hidden = true;
   if (exportMenu) exportMenu.hidden = true;
   if (buildSettingsMenu) buildSettingsMenu.hidden = true;
+  if (mobileMoreMenu) mobileMoreMenu.hidden = true;
   if (treeCtxMenu) treeCtxMenu.hidden = true;
   if (tabCtxMenu) tabCtxMenu.hidden = true;
   if (importBtn) importBtn.setAttribute('aria-expanded', 'false');
   if (exportBtn) exportBtn.setAttribute('aria-expanded', 'false');
   if (buildSettingsBtn) buildSettingsBtn.setAttribute('aria-expanded', 'false');
+  if (mobileMoreBtn) mobileMoreBtn.setAttribute('aria-expanded', 'false');
+}
+
+function renderMobileMoreMenu() {
+  if (!mobileMoreMenu) return;
+  const hasFile = !!files[active];
+  const dirtyAny = hasUnsavedChanges();
+  const isLight = prefs.theme === 'light';
+  mobileMoreMenu.innerHTML = '';
+
+  const addSection = (title) => {
+    const el = document.createElement('div');
+    el.className = 'popover-title';
+    el.textContent = title;
+    mobileMoreMenu.appendChild(el);
+  };
+  const addGrid = (items, extraCls = '') => {
+    const grid = document.createElement('div');
+    grid.className = 'mobile-more-grid' + (extraCls ? ' ' + extraCls : '');
+    for (const item of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      if (item.cls) btn.className = item.cls;
+      if (item.disabled) btn.disabled = true;
+      btn.textContent = item.label;
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        if (item.keepOpen) {
+          item.onClick();
+          renderMobileMoreMenu();
+        } else {
+          closeAllMenus();
+          item.onClick();
+        }
+      };
+      grid.appendChild(btn);
+    }
+    mobileMoreMenu.appendChild(grid);
+  };
+
+  addGrid([
+    { label: '▶▶ Run all', cls: 'run-all-item', disabled: running || !hasFile, onClick: () => run('all') },
+    { label: 'Clear', onClick: () => clearAll() },
+  ]);
+
+  addSection('File & Editor');
+  addGrid([
+    { label: dirtyAny ? 'Save •' : 'Save', cls: dirtyAny ? 'has-unsaved' : '', disabled: !hasFile, onClick: () => saveCurrentProject() },
+    { label: 'Save as…', disabled: !hasFile, onClick: () => saveAsCurrentFile() },
+    { label: 'Format', disabled: !hasFile, onClick: () => formatActiveFile() },
+    { label: 'Download', disabled: !hasFile, onClick: () => downloadActiveFile() },
+  ]);
+  addGrid([
+    { label: 'Find', disabled: !hasFile, onClick: () => { setMobileTab('code'); $('editor-find').click(); } },
+    { label: 'Wrap', cls: prefs.wordWrap ? 'active' : '', keepOpen: true, onClick: () => $('editor-wrap').click() },
+    { label: 'A−', keepOpen: true, onClick: () => $('font-dec').click() },
+    { label: 'A+', keepOpen: true, onClick: () => $('font-inc').click() },
+  ], 'cols-4');
+
+  mobileMoreMenu.appendChild(document.createElement('hr'));
+  addSection('Build settings');
+  const buildRow = document.createElement('label');
+  buildRow.className = 'popover-row';
+  buildRow.innerHTML = '<span>Build mode</span>';
+  const modeSel = document.createElement('select');
+  modeSel.innerHTML = '<option value="fast">Fast</option><option value="quality">Quality</option>';
+  modeSel.value = $('build-mode').value;
+  modeSel.onchange = () => {
+    $('build-mode').value = modeSel.value;
+    syncBuildSettingsIndicator();
+  };
+  buildRow.appendChild(modeSel);
+  mobileMoreMenu.appendChild(buildRow);
+
+  const sanRow = document.createElement('label');
+  sanRow.className = 'popover-check';
+  const sanCb = document.createElement('input');
+  sanCb.type = 'checkbox';
+  sanCb.checked = $('sanitize').checked;
+  sanCb.onchange = () => {
+    $('sanitize').checked = sanCb.checked;
+    syncBuildSettingsIndicator();
+  };
+  const sanText = document.createElement('span');
+  sanText.innerHTML = '<strong>Sanitize</strong><small>Catch null pointers, /0.0 &amp; missing returns</small>';
+  sanRow.append(sanCb, sanText);
+  mobileMoreMenu.appendChild(sanRow);
+
+  mobileMoreMenu.appendChild(document.createElement('hr'));
+  addGrid([
+    { label: isLight ? 'Dark theme' : 'Light theme', onClick: () => $('toggle-theme').click() },
+    { label: 'User Guide', onClick: () => $('toggle-help').click() },
+  ]);
+
+  const home = document.createElement('a');
+  home.className = 'mobile-more-link';
+  home.href = $('cs101-home').href;
+  home.innerHTML = $('cs101-home').innerHTML;
+  mobileMoreMenu.appendChild(home);
 }
 
 function syncBuildSettingsIndicator() {
@@ -1472,6 +1610,14 @@ if (buildSettingsBtn && buildSettingsMenu) {
   $('build-mode').addEventListener('change', syncBuildSettingsIndicator);
   $('sanitize').addEventListener('change', syncBuildSettingsIndicator);
   syncBuildSettingsIndicator();
+}
+if (mobileMoreBtn && mobileMoreMenu) {
+  mobileMoreBtn.onclick = (e) => {
+    e.stopPropagation();
+    const opening = mobileMoreMenu.hidden;
+    if (opening) renderMobileMoreMenu();
+    toggleMenu(mobileMoreBtn, mobileMoreMenu);
+  };
 }
 document.addEventListener('click', (e) => {
   if (!(e.target instanceof Element)) return;
@@ -2264,11 +2410,17 @@ function countErrors(text) {
 
 function updateErrorBadge() {
   const badge = $('errors-badge');
-  if (!badge) return;
+  const mobileBadge = $('mobile-errors-badge');
   const count = countErrors(panels.errors.textContent);
-  badge.textContent = count > 0 ? String(count) : '';
-  badge.hidden = count === 0;
-  badge.parentElement?.classList.toggle('has-errors', count > 0);
+  if (badge) {
+    badge.textContent = count > 0 ? String(count) : '';
+    badge.hidden = count === 0;
+    badge.parentElement?.classList.toggle('has-errors', count > 0);
+  }
+  if (mobileBadge) {
+    mobileBadge.textContent = count > 0 ? String(count) : '';
+    mobileBadge.hidden = count === 0;
+  }
 }
 
 function append(kind, text) {
@@ -2743,6 +2895,7 @@ function run(mode = 'current') {
   $('stop').disabled = false;
   clearAll();
   showPanel('terminal');
+  if (isMobileLayout()) setMobileTab('output');
   const initial = termInput.value;
   termInput.value = '';
   resizeTermInput();
